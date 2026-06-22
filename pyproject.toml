@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "starmap"
+version = "0.1.0"
+description = "Organize your GitHub starred repos with AI-assisted categorization"
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.12",
+    "textual>=0.70",
+    "httpx>=0.27",
+    "anthropic>=0.30",
+    "pyyaml>=6.0",
+    "rich>=13.0",
+]
+
+[project.scripts]
+starmap = "starmap.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["starmap"]
