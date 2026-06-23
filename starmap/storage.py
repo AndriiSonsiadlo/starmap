@@ -1,0 +1,35 @@
+from pathlib import Path
+
+import yaml
+
+from .models import Category, Repo
+
+DATA_DIR = Path.home() / ".starmap"
+REPOS_FILE = DATA_DIR / "repos.yaml"
+CATEGORIES_FILE = DATA_DIR / "categories.yaml"
+
+
+def save_repos(repos: list[Repo]) -> None:
+    DATA_DIR.mkdir(exist_ok=True)
+    data = [r.__dict__ for r in repos]
+    REPOS_FILE.write_text(yaml.dump(data, default_flow_style=False))
+
+
+def load_repos() -> list[Repo]:
+    if not REPOS_FILE.exists():
+        return []
+    raw = yaml.safe_load(REPOS_FILE.read_text())
+    return [Repo(**r) for r in raw] if raw else []
+
+
+def save_categories(categories: list[Category]) -> None:
+    DATA_DIR.mkdir(exist_ok=True)
+    data = [c.__dict__ for c in categories]
+    CATEGORIES_FILE.write_text(yaml.dump(data, default_flow_style=False))
+
+
+def load_categories() -> list[Category]:
+    if not CATEGORIES_FILE.exists():
+        return []
+    raw = yaml.safe_load(CATEGORIES_FILE.read_text())
+    return [Category(**c) for c in raw] if raw else []
