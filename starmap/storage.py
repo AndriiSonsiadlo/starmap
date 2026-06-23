@@ -37,3 +37,7 @@ def load_categories() -> list[Category]:
         return []
     raw = yaml.safe_load(CATEGORIES_FILE.read_text())
     return [Category(**c) for c in raw] if raw else []
+
+
+def repo_map() -> dict[str, Repo]:
+    return {r.full_name: r for r in load_repos()}
