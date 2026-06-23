@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 
 
@@ -11,12 +11,13 @@ class Repo:
     stars: int
     description: Optional[str] = None
     language: Optional[str] = None
-    topics: list = None
+    topics: list[str] = field(default_factory=list)
     category: Optional[str] = None
+    notes: Optional[str] = None
 
 
 @dataclass
 class Category:
     name: str
     description: str
-    repos: list = None
+    repos: list[str] = field(default_factory=list)
