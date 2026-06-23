@@ -9,8 +9,12 @@ REPOS_FILE = DATA_DIR / "repos.yaml"
 CATEGORIES_FILE = DATA_DIR / "categories.yaml"
 
 
-def save_repos(repos: list[Repo]) -> None:
+def _ensure_dir() -> None:
     DATA_DIR.mkdir(exist_ok=True)
+
+
+def save_repos(repos: list[Repo]) -> None:
+    _ensure_dir()
     data = [r.__dict__ for r in repos]
     REPOS_FILE.write_text(yaml.dump(data, default_flow_style=False))
 
@@ -23,7 +27,7 @@ def load_repos() -> list[Repo]:
 
 
 def save_categories(categories: list[Category]) -> None:
-    DATA_DIR.mkdir(exist_ok=True)
+    _ensure_dir()
     data = [c.__dict__ for c in categories]
     CATEGORIES_FILE.write_text(yaml.dump(data, default_flow_style=False))
 
