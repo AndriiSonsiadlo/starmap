@@ -7,17 +7,16 @@ _BASE = "https://api.github.com"
 
 class GitHubClient:
     def __init__(self, token: str) -> None:
-        self._token = token
-
-    def fetch_starred(self) -> list[Repo]:
-        headers = {
-            "Authorization": f"Bearer {self._token}",
+        self._headers = {
+            "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
         }
+
+    def fetch_starred(self) -> list[Repo]:
         repos: list[Repo] = []
         page = 1
-        with httpx.Client(headers=headers, timeout=30) as client:
+        with httpx.Client(headers=self._headers, timeout=30) as client:
             while True:
                 r = client.get(
                     f"{_BASE}/user/starred",
