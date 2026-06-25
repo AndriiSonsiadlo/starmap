@@ -26,7 +26,12 @@ def suggest_categories(repos: list[Repo]) -> list[Category]:
         max_tokens=_MAX_TOKENS,
         messages=[{"role": "user", "content": prompt}],
     )
-    result = json.loads(msg.content[0].text)
+    text = msg.content[0].text
+    if text.startswith("```"):
+        text = text.split("```")[1]
+        if text.startswith("json"):
+            text = text[4:]
+    result = json.loads(text.strip())
     return [
         Category(name=c["name"], description=c["description"], repos=c["repos"])
         for c in result["categories"]
