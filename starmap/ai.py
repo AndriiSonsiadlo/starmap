@@ -11,7 +11,12 @@ _MAX_TOKENS = 4096
 def suggest_categories(repos: list[Repo]) -> list[Category]:
     client = anthropic.Anthropic()
     repo_list = [
-        {"name": r.full_name, "description": r.description or "", "language": r.language or ""}
+        {
+            "name": r.full_name,
+            "description": r.description or "",
+            "language": r.language or "",
+            "topics": r.topics,
+        }
         for r in repos
     ]
     prompt = (
