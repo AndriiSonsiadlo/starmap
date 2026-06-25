@@ -23,6 +23,8 @@ class GitHubClient:
                     f"{_BASE}/user/starred",
                     params={"page": page, "per_page": 100},
                 )
+                if r.status_code == 401:
+                    raise ValueError("Invalid GitHub token")
                 r.raise_for_status()
                 data = r.json()
                 if not data:
