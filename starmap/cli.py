@@ -1,12 +1,18 @@
 import typer
 from rich.console import Console
 
-from . import storage
+from . import __version__, storage
 from .ai import suggest_categories
 from .github import GitHubClient
 
 app = typer.Typer(help="Organize your GitHub starred repos", no_args_is_help=True)
 console = Console()
+
+
+@app.command()
+def version() -> None:
+    """Show version."""
+    console.print(f"starmap {__version__}")
 
 
 @app.command()
@@ -39,4 +45,4 @@ def suggest() -> None:
         console.print(f"[red]AI error:[/red] {e}")
         raise typer.Exit(1)
     storage.save_categories(categories)
-    console.print(f"[green]Suggested {len(categories)} categories[/green]")
+    console.print(f"[green]Suggested {len(categories)} categories — run 'starmap organize' to review[/green]")
