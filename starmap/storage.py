@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Optional
 
 import yaml
 
@@ -22,8 +23,10 @@ def save_repos(repos: list[Repo]) -> None:
 def load_repos() -> list[Repo]:
     if not REPOS_FILE.exists():
         return []
-    raw = yaml.safe_load(REPOS_FILE.read_text())
-    return [Repo(**r) for r in raw] if raw else []
+    raw: Optional[list] = yaml.safe_load(REPOS_FILE.read_text())
+    if not raw:
+        return []
+    return [Repo(**r) for r in raw]
 
 
 def save_categories(categories: list[Category]) -> None:
@@ -35,8 +38,10 @@ def save_categories(categories: list[Category]) -> None:
 def load_categories() -> list[Category]:
     if not CATEGORIES_FILE.exists():
         return []
-    raw = yaml.safe_load(CATEGORIES_FILE.read_text())
-    return [Category(**c) for c in raw] if raw else []
+    raw: Optional[list] = yaml.safe_load(CATEGORIES_FILE.read_text())
+    if not raw:
+        return []
+    return [Category(**c) for c in raw]
 
 
 def repo_map() -> dict[str, Repo]:
