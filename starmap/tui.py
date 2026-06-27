@@ -3,6 +3,7 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Footer, Header, Label, ListItem, ListView, Static
 
+from . import storage
 from .models import Category, Repo
 
 
@@ -40,6 +41,9 @@ class StarmapApp(App[list[Category]]):
     """
 
     BINDINGS = [
+        Binding("a", "approve", "Approve", show=True),
+        Binding("u", "unapprove", "Unapprove", show=True),
+        Binding("s", "save", "Save & exit", show=True),
         Binding("q", "quit", "Quit", show=True),
     ]
 
@@ -90,6 +94,30 @@ class StarmapApp(App[list[Category]]):
             f"Topics   : {', '.join(repo.topics) or 'none'}\n"
             f"URL      : {repo.url}"
         )
+
+    def action_approve(self) -> None:
+        if self._selected_category:
+            self.approved.add(self._selected_category.name)
+            self._rebuild_cat_list()
+            self.notify(f"Approved: {self._selected_category.name}")
+
+    def action_unapprove(self) -> None:
+        if self._selected_category:
+            self.approved.discard(self._selected_category.name)
+            self._rebuild_cat_list()
+            self.notify(f"Unapproved: {self._selected_category.name}")
+
+    def _rebuild_cat_list(self) -> None:
+        cat_list = self.query_one("#cat-list", ListView)
+        cat_list.clear()
+        for c in self.categories:
+            cat_list.append(CategoryItem(c, approved=c.name in self.approved))
+
+    def action_save(self) -> None:
+        approved = [c for c in self.categories if c.name in self.approved]
+        storage.save_categories(approved)
+        self.notify(f"Saved {len(approved)} categories")
+        self.exit(approved)
 
     def action_quit(self) -> None:
         self.exit([])
