@@ -21,7 +21,8 @@ class RepoItem(ListItem):
         self.repo = repo
 
     def compose(self) -> ComposeResult:
-        yield Label(self.repo_name)
+        lang = f" [{self.repo.language}]" if self.repo and self.repo.language else ""
+        yield Label(f"{self.repo_name}{lang}")
 
 
 class StarmapApp(App[list[Category]]):
@@ -77,7 +78,7 @@ class StarmapApp(App[list[Category]]):
             f"[bold]{repo.full_name}[/bold]\n\n"
             f"{repo.description or 'No description'}\n\n"
             f"Language : {repo.language or 'N/A'}\n"
-            f"Stars    : {repo.stars}\n"
+            f"Stars    : {repo.stars:,}\n"
             f"Topics   : {', '.join(repo.topics) or 'none'}\n"
             f"URL      : {repo.url}"
         )
