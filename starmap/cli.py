@@ -1,3 +1,5 @@
+from typing import Annotated
+
 import typer
 from rich.console import Console
 
@@ -8,6 +10,11 @@ from .github import GitHubClient
 app = typer.Typer(help="Organize your GitHub starred repos", no_args_is_help=True)
 console = Console()
 
+TokenOpt = Annotated[
+    str,
+    typer.Option("--token", "-t", envvar="GITHUB_TOKEN", help="GitHub personal access token"),
+]
+
 
 @app.command()
 def version() -> None:
@@ -16,9 +23,7 @@ def version() -> None:
 
 
 @app.command()
-def sync(
-    token: str = typer.Option(..., "--token", "-t", envvar="GITHUB_TOKEN", help="GitHub personal access token"),
-) -> None:
+def sync(token: TokenOpt) -> None:
     """Fetch starred repos from GitHub."""
     console.print("[bold]Fetching starred repos…[/bold]")
     try:
