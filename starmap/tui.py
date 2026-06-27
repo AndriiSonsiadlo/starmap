@@ -29,16 +29,17 @@ class StarmapApp(App[list[Category]]):
 
     CSS = """
     Screen { layout: horizontal; }
-    #left { width: 30%; border: solid $primary; padding: 0 1; }
+    #left { width: 28%; border: solid $primary; padding: 0 1; }
     #middle { width: 40%; border: solid $secondary; padding: 0 1; }
-    #right { width: 30%; border: solid $accent; padding: 1; }
-    .panel-title { text-style: bold; margin-bottom: 1; }
+    #right { width: 32%; border: solid $accent; padding: 1; }
+    .panel-title { text-style: bold; color: $text-muted; margin-bottom: 1; }
     """
 
     def __init__(self, categories: list[Category], all_repos: dict[str, Repo]) -> None:
         super().__init__()
         self.categories = categories
         self.all_repos = all_repos
+        self._selected_category: Category | None = None
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -50,12 +51,33 @@ class StarmapApp(App[list[Category]]):
                 yield Label("Repos", classes="panel-title")
                 yield ListView(id="repo-list")
             with Vertical(id="right"):
-                yield Static("Select a category", id="detail")
+                yield Label("Details", classes="panel-title")
+                yield Static("Select a repo", id="detail")
         yield Footer()
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
         if isinstance(event.item, CategoryItem):
-            repo_list = self.query_one("#repo-list", ListView)
-            repo_list.clear()
-            for name in event.item.category.repos:
-                repo_list.append(RepoItem(name, self.all_repos.get(name)))
+            self._selected_category = event.item.category
+            self._refresh_repo_list(event.item.category)
+        elif isinstance(event.item, RepoItem):
+            self._show_detail(event.item.repo)
+
+    def _refresh_repo_list(self, cat: Category) -> None:
+        repo_list = self.query_one("#repo-list", ListView)
+        repo_list.clear()
+        for name in cat.repos:
+            repo_list.append(RepoItem(name, self.all_repos.get(name)))
+
+    def _show_detail(self, repo: Repo | None) -> None:
+        detail = self.query_one("#detail", Static)
+        if not repo:
+            detail.update("No details available")
+            return
+        detail.update(
+            f"[bold]{repo.full_name}[/bold]\n\n"
+            f"{repo.description or 'No description'}\n\n"
+            f"Language : {repo.language or 'N/A'}\n"
+            f"Stars    : {repo.stars}\n"
+            f"Topics   : {', '.join(repo.topics) or 'none'}\n"
+            f"URL      : {repo.url}"
+        )
