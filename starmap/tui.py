@@ -1,17 +1,20 @@
 from textual.app import App, ComposeResult
-from textual.widgets import Header, Footer, Label, ListItem, ListView, Static
+from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
+from textual.widgets import Footer, Header, Label, ListItem, ListView, Static
 
 from .models import Category, Repo
 
 
 class CategoryItem(ListItem):
-    def __init__(self, category: Category) -> None:
+    def __init__(self, category: Category, approved: bool = False) -> None:
         super().__init__()
         self.category = category
+        self.approved = approved
 
     def compose(self) -> ComposeResult:
-        yield Label(f"{self.category.name} ({len(self.category.repos)})")
+        badge = " ✓" if self.approved else ""
+        yield Label(f"{self.category.name} ({len(self.category.repos)}){badge}")
 
 
 class RepoItem(ListItem):
@@ -36,10 +39,15 @@ class StarmapApp(App[list[Category]]):
     .panel-title { text-style: bold; color: $text-muted; margin-bottom: 1; }
     """
 
+    BINDINGS = [
+        Binding("q", "quit", "Quit", show=True),
+    ]
+
     def __init__(self, categories: list[Category], all_repos: dict[str, Repo]) -> None:
         super().__init__()
         self.categories = categories
         self.all_repos = all_repos
+        self.approved: set[str] = set()
         self._selected_category: Category | None = None
 
     def compose(self) -> ComposeResult:
@@ -82,3 +90,6 @@ class StarmapApp(App[list[Category]]):
             f"Topics   : {', '.join(repo.topics) or 'none'}\n"
             f"URL      : {repo.url}"
         )
+
+    def action_quit(self) -> None:
+        self.exit([])
