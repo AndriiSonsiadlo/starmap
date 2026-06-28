@@ -14,7 +14,7 @@ class CategoryItem(ListItem):
         self.approved = approved
 
     def compose(self) -> ComposeResult:
-        badge = " ✓" if self.approved else ""
+        badge = " [green]✓[/green]" if self.approved else ""
         yield Label(f"{self.category.name} ({len(self.category.repos)}){badge}")
 
 
