@@ -116,7 +116,7 @@ class StarmapApp(App[list[Category]]):
     def action_save(self) -> None:
         approved = [c for c in self.categories if c.name in self.approved]
         storage.save_categories(approved)
-        self.notify(f"Saved {len(approved)} categories")
+        self.notify(f"Saved {len(approved)} categories", severity="information")
         self.exit(approved)
 
     def action_quit(self) -> None:
