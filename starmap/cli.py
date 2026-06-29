@@ -91,3 +91,27 @@ def list_repos(
             table.add_row(repo.full_name, repo.language or "", f"{repo.stars:,}", (repo.description or "")[:60])
         console.print(table)
         console.print()
+
+
+@app.command()
+def export(
+    output: Annotated[Path, typer.Option("--output", "-o", help="Output file path")] = Path("stars.md"),
+) -> None:
+    """Export categorized repos to a Markdown file."""
+    categories = storage.load_categories()
+    repos_map = storage.repo_map()
+    if not categories:
+        console.print("[red]No categories to export[/red]")
+        raise typer.Exit(1)
+    lines = ["# Starred Repos\n"]
+    for cat in categories:
+        lines.append(f"## {cat.name}\n")
+        lines.append(f"_{cat.description}_\n")
+        for name in cat.repos:
+            repo = repos_map.get(name)
+            if repo:
+                desc = f" — {repo.description}" if repo.description else ""
+                lines.append(f"- [{repo.full_name}]({repo.url}){desc}")
+        lines.append("")
+    output.write_text("\n".join(lines))
+    console.print(f"[green]Exported to {output}[/green]")
