@@ -125,3 +125,15 @@ def _print_table(title: str, repos: list) -> None:
         )
     console.print(table)
     console.print()
+
+
+@app.command()
+def organize() -> None:
+    """Interactively review and approve AI-suggested categories."""
+    from .tui import StarmapApp
+    categories = storage.load_categories()
+    if not categories:
+        console.print("[red]No categories — run 'starmap suggest' first[/red]")
+        raise typer.Exit(1)
+    tui = StarmapApp(categories=categories, all_repos=storage.repo_map())
+    tui.run()
