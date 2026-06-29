@@ -37,7 +37,7 @@ class StarmapApp(App[list[Category]]):
     #left { width: 28%; border: solid $primary; padding: 0 1; }
     #middle { width: 40%; border: solid $secondary; padding: 0 1; }
     #right { width: 32%; border: solid $accent; padding: 1; }
-    .panel-title { text-style: bold; color: $text-muted; margin-bottom: 1; }
+    .panel-title { text-style: bold; color: $text-disabled; margin-bottom: 1; }
     """
 
     BINDINGS = [
