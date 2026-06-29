@@ -105,7 +105,7 @@ class StarmapApp(App[list[Category]]):
         if self._selected_category:
             self.approved.discard(self._selected_category.name)
             self._rebuild_cat_list()
-            self.notify(f"Unapproved: {self._selected_category.name}")
+            self.notify(f"Unapproved: {self._selected_category.name}", severity="warning")
 
     def _rebuild_cat_list(self) -> None:
         cat_list = self.query_one("#cat-list", ListView)
