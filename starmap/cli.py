@@ -1,13 +1,18 @@
-from typing import Annotated
+from pathlib import Path
+from typing import Annotated, Optional
 
 import typer
 from rich.console import Console
+from rich.table import Table
 
 from . import __version__, storage
 from .ai import suggest_categories
 from .github import GitHubClient
 
-app = typer.Typer(help="Organize your GitHub starred repos", no_args_is_help=True)
+app = typer.Typer(
+    help="Organize your GitHub starred repos with AI-assisted categorization.",
+    no_args_is_help=True,
+)
 console = Console()
 
 TokenOpt = Annotated[
@@ -24,7 +29,7 @@ def version() -> None:
 
 @app.command()
 def sync(token: TokenOpt) -> None:
-    """Fetch starred repos from GitHub."""
+    """Fetch starred repos from GitHub and save locally."""
     console.print("[bold]Fetching starred repos…[/bold]")
     try:
         client = GitHubClient(token)
@@ -38,7 +43,7 @@ def sync(token: TokenOpt) -> None:
 
 @app.command()
 def suggest() -> None:
-    """Ask AI to suggest categories for your starred repos."""
+    """Ask AI to suggest categories. Run after sync."""
     repos = storage.load_repos()
     if not repos:
         console.print("[red]No repos found — run 'starmap sync' first[/red]")
@@ -51,3 +56,30 @@ def suggest() -> None:
         raise typer.Exit(1)
     storage.save_categories(categories)
     console.print(f"[green]Suggested {len(categories)} categories — run 'starmap organize' to review[/green]")
+
+
+@app.command(name="list")
+def list_repos(
+    category: Annotated[Optional[str], typer.Argument(help="Filter by category name")] = None,
+) -> None:
+    """List repos by category."""
+    categories = storage.load_categories()
+    repos_map = storage.repo_map()
+
+    if not categories:
+        console.print("[yellow]No categories yet — run 'starmap suggest' then 'starmap organize'[/yellow]")
+        raise typer.Exit()
+
+    for cat in categories:
+        if category and cat.name.lower() != category.lower():
+            continue
+        repos = [repos_map[n] for n in cat.repos if n in repos_map]
+        table = Table(title=f"{cat.name}", show_header=True, header_style="bold")
+        table.add_column("Repo", style="cyan", no_wrap=True)
+        table.add_column("Language", style="green")
+        table.add_column("Stars", justify="right")
+        table.add_column("Description")
+        for repo in repos:
+            table.add_row(repo.full_name, repo.language or "", f"{repo.stars:,}", (repo.description or "")[:60])
+        console.print(table)
+        console.print()
