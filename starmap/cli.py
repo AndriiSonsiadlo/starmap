@@ -70,8 +70,7 @@ def list_repos(
     if uncategorized:
         categorized = {r for c in categories for r in c.repos}
         unc = [r for r in repos_map.values() if r.full_name not in categorized]
-        for repo in unc:
-            console.print(repo.full_name)
+        _print_table("Uncategorized", unc)
         return
 
     if not categories:
@@ -82,15 +81,7 @@ def list_repos(
         if category and cat.name.lower() != category.lower():
             continue
         repos = [repos_map[n] for n in cat.repos if n in repos_map]
-        table = Table(title=f"{cat.name}", show_header=True, header_style="bold")
-        table.add_column("Repo", style="cyan", no_wrap=True)
-        table.add_column("Language", style="green")
-        table.add_column("Stars", justify="right")
-        table.add_column("Description")
-        for repo in repos:
-            table.add_row(repo.full_name, repo.language or "", f"{repo.stars:,}", (repo.description or "")[:60])
-        console.print(table)
-        console.print()
+        _print_table(f"{cat.name}  —  {cat.description}", repos)
 
 
 @app.command()
@@ -104,7 +95,7 @@ def export(
         console.print("[red]No categories to export[/red]")
         raise typer.Exit(1)
     lines = ["# Starred Repos\n"]
-    for cat in categories:
+    for cat in sorted(categories, key=lambda c: c.name):
         lines.append(f"## {cat.name}\n")
         lines.append(f"_{cat.description}_\n")
         for name in cat.repos:
@@ -115,3 +106,22 @@ def export(
         lines.append("")
     output.write_text("\n".join(lines))
     console.print(f"[green]Exported to {output}[/green]")
+
+
+def _print_table(title: str, repos: list) -> None:
+    if not repos:
+        return
+    table = Table(title=title, show_header=True, header_style="bold")
+    table.add_column("Repo", style="cyan", no_wrap=True)
+    table.add_column("Language", style="green")
+    table.add_column("Stars", justify="right")
+    table.add_column("Description")
+    for repo in sorted(repos, key=lambda r: r.stars, reverse=True):
+        table.add_row(
+            repo.full_name,
+            repo.language or "",
+            f"{repo.stars:,}",
+            (repo.description or "")[:60],
+        )
+    console.print(table)
+    console.print()
