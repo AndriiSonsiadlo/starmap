@@ -61,10 +61,18 @@ def suggest() -> None:
 @app.command(name="list")
 def list_repos(
     category: Annotated[Optional[str], typer.Argument(help="Filter by category name")] = None,
+    uncategorized: Annotated[bool, typer.Option("--uncategorized", "-u", help="Show repos with no category")] = False,
 ) -> None:
     """List repos by category."""
     categories = storage.load_categories()
     repos_map = storage.repo_map()
+
+    if uncategorized:
+        categorized = {r for c in categories for r in c.repos}
+        unc = [r for r in repos_map.values() if r.full_name not in categorized]
+        for repo in unc:
+            console.print(repo.full_name)
+        return
 
     if not categories:
         console.print("[yellow]No categories yet — run 'starmap suggest' then 'starmap organize'[/yellow]")
