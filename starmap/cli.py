@@ -89,7 +89,7 @@ def list_repos(
 def export(
     output: Annotated[Path, typer.Option("--output", "-o", help="Output file path")] = Path("stars.md"),
 ) -> None:
-    """Export categorized repos to a Markdown file."""
+    """Export categorized repos to Markdown."""
     categories = storage.load_categories()
     repos_map = storage.repo_map()
     if not categories:
