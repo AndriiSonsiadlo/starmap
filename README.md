@@ -50,3 +50,7 @@ starmap stores data in `~/.starmap/`:
 
 Set `GITHUB_TOKEN` env var to avoid passing `--token` each time.
 Set `ANTHROPIC_API_KEY` for AI categorization.
+
+## License
+
+MIT
