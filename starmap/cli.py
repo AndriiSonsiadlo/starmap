@@ -64,7 +64,7 @@ def list_repos(
     category: Annotated[Optional[str], typer.Argument(help="Filter by category name")] = None,
     uncategorized: Annotated[bool, typer.Option("--uncategorized", "-u", help="Show repos with no category")] = False,
 ) -> None:
-    """List repos by category."""
+    """List repos by category, sorted by star count."""
     categories = storage.load_categories()
     repos_map = storage.repo_map()
 
