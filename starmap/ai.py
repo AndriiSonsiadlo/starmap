@@ -13,7 +13,7 @@ def suggest_categories(repos: list[Repo]) -> list[Category]:
     repo_list = [
         {
             "name": r.full_name,
-            "description": r.description or "",
+            "description": (r.description or "").strip(),
             "language": r.language or "",
             "topics": r.topics,
         }
