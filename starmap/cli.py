@@ -12,6 +12,7 @@ from .github import GitHubClient
 app = typer.Typer(
     help="Organize your GitHub starred repos with AI-assisted categorization.",
     no_args_is_help=True,
+    add_completion=False,
 )
 console = Console()
 
