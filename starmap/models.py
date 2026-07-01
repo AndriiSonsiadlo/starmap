@@ -15,6 +15,10 @@ class Repo:
     category: Optional[str] = None
     notes: Optional[str] = None
 
+    @property
+    def language_display(self) -> str:
+        return self.language or "N/A"
+
 
 @dataclass
 class Category:
