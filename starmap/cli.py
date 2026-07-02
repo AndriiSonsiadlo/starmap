@@ -79,7 +79,7 @@ def list_repos(
         raise typer.Exit()
 
     for cat in categories:
-        if category and cat.name.lower() != category.lower():
+        if category and cat.name.lower() != category.lower().strip():
             continue
         repos = [repos_map[n] for n in cat.repos if n in repos_map]
         _print_table(f"{cat.name}  —  {cat.description}", repos)
