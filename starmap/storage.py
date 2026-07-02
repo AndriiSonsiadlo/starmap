@@ -24,7 +24,7 @@ def load_repos() -> list[Repo]:
     if not REPOS_FILE.exists():
         return []
     raw: Optional[list] = yaml.safe_load(REPOS_FILE.read_text())
-    if not raw:
+    if not raw:  # yaml.safe_load returns None on empty file
         return []
     return [Repo(**r) for r in raw]
 
