@@ -6,6 +6,7 @@ from .models import Category, Repo
 
 _MODEL = "claude-sonnet-4-6"
 _MAX_TOKENS = 4096
+_SYSTEM = "You are a developer tool that organizes GitHub repositories into categories."
 
 
 def suggest_categories(repos: list[Repo]) -> list[Category]:
@@ -29,6 +30,7 @@ def suggest_categories(repos: list[Repo]) -> list[Category]:
     msg = client.messages.create(
         model=_MODEL,
         max_tokens=_MAX_TOKENS,
+        system=_SYSTEM,
         messages=[{"role": "user", "content": prompt}],
     )
     text = msg.content[0].text
