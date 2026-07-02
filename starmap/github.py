@@ -29,17 +29,18 @@ class GitHubClient:
                 if not data:
                     break
                 for item in data:
-                    repos.append(
-                        Repo(
-                            id=item["id"],
-                            name=item["name"],
-                            full_name=item["full_name"],
-                            description=item.get("description"),
-                            url=item["html_url"],
-                            language=item.get("language"),
-                            topics=item.get("topics", []),
-                            stars=item["stargazers_count"],
-                        )
-                    )
+                    repos.append(self._parse(item))
                 page += 1
         return repos
+
+    def _parse(self, item: dict) -> Repo:
+        return Repo(
+            id=item["id"],
+            name=item["name"],
+            full_name=item["full_name"],
+            description=item.get("description"),
+            url=item["html_url"],
+            language=item.get("language"),
+            topics=item.get("topics", []),
+            stars=item["stargazers_count"],
+        )
