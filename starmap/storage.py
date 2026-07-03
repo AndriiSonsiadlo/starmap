@@ -5,9 +5,9 @@ import yaml
 
 from .models import Category, Repo
 
-DATA_DIR = Path.home() / ".starmap"
-REPOS_FILE = DATA_DIR / "repos.yaml"
-CATEGORIES_FILE = DATA_DIR / "categories.yaml"
+DATA_DIR: Path = Path.home() / ".starmap"
+REPOS_FILE: Path = DATA_DIR / "repos.yaml"
+CATEGORIES_FILE: Path = DATA_DIR / "categories.yaml"
 
 
 def _ensure_dir() -> None:
