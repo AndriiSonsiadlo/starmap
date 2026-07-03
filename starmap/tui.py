@@ -25,7 +25,7 @@ class RepoItem(ListItem):
         self.repo = repo
 
     def compose(self) -> ComposeResult:
-        lang = f" [{self.repo.language}]" if self.repo and self.repo.language else ""
+        lang = f" [{self.repo.language}]" if (self.repo and self.repo.language) else ""
         yield Label(f"{self.repo_name}{lang}")
 
 
