@@ -23,7 +23,7 @@ def suggest_categories(repos: list[Repo]) -> list[Category]:
     prompt = (
         "Analyze these GitHub starred repositories and suggest 5-10 categories.\n"
         "Assign each repo to exactly one category based on its purpose.\n\n"
-        f"Repositories:\n{json.dumps(repo_list, indent=2)}\n\n"
+        f"Repos:\n{json.dumps(repo_list, indent=2)}\n\n"
         "Return only valid JSON:\n"
         '{"categories": [{"name": "...", "description": "...", "repos": ["owner/repo"]}]}'
     )
