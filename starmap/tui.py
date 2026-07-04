@@ -90,7 +90,8 @@ class StarmapApp(App[list[Category]]):
             f"[bold]{repo.full_name}[/bold]\n\n"
             f"{repo.description or 'No description'}\n\n"
             f"Language : {repo.language or 'N/A'}\n"
-            f"Stars    : {repo.stars:,}\n"
+            f"Stars    : {repo.stars:,}
+"
             f"Topics   : {', '.join(repo.topics) or 'none'}\n"
             f"URL      : {repo.url}"
         )
