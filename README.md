@@ -53,4 +53,4 @@ Set `ANTHROPIC_API_KEY` for AI categorization.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE)
