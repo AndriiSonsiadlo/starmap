@@ -121,4 +121,4 @@ class StarmapApp(App[list[Category]]):
         self.exit(approved)
 
     def action_quit(self) -> None:
-        self.exit([])
+        self.exit(result=[])
