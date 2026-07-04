@@ -96,7 +96,7 @@ def export(
         console.print("[red]No categories to export[/red]")
         raise typer.Exit(1)
     lines = ["# Starred Repos\n"]
-    for cat in sorted(categories, key=lambda c: c.name):
+    for cat in sorted(categories, key=lambda c: c.name.lower()):
         lines.append(f"## {cat.name}\n")
         lines.append(f"_{cat.description}_\n")
         for name in cat.repos:
