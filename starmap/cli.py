@@ -21,12 +21,10 @@ TokenOpt = Annotated[
     typer.Option("--token", "-t", envvar="GITHUB_TOKEN", help="GitHub personal access token"),
 ]
 
-
 @app.command()
 def version() -> None:
     """Show version."""
     console.print(f"starmap {__version__}")
-
 
 @app.command()
 def sync(token: TokenOpt) -> None:
@@ -40,7 +38,6 @@ def sync(token: TokenOpt) -> None:
         raise typer.Exit(1)
     storage.save_repos(repos)
     console.print(f"[green]Synced {len(repos)} repos[/green]")
-
 
 @app.command()
 def suggest() -> None:
@@ -57,7 +54,6 @@ def suggest() -> None:
         raise typer.Exit(1)
     storage.save_categories(categories)
     console.print(f"[green]Suggested {len(categories)} categories — run 'starmap organize' to review[/green]")
-
 
 @app.command(name="list")
 def list_repos(
@@ -83,7 +79,6 @@ def list_repos(
             continue
         repos = [repos_map[n] for n in cat.repos if n in repos_map]
         _print_table(f"{cat.name}  —  {cat.description}", repos)
-
 
 @app.command()
 def export(
@@ -126,7 +121,6 @@ def _print_table(title: str, repos: list) -> None:
         )
     console.print(table)
     console.print()
-
 
 @app.command()
 def organize() -> None:
