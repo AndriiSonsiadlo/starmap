@@ -20,25 +20,45 @@ class Provider(str, Enum):
     ollama = "ollama"
 
 
+_CHUNK_SIZES = {
+    "anthropic": 200,
+    "groq": 60,
+    "ollama": 80,
+}
+
+
 def suggest_categories(
     repos: list[Repo],
     provider: Provider = Provider.anthropic,
     model: str | None = None,
+    chunk_size: int | None = None,
 ) -> list[Category]:
-    prompt = _build_prompt(repos)
     resolved_model = model or _MODELS[provider]
+    batch = chunk_size or _CHUNK_SIZES[provider]
 
-    if provider == Provider.anthropic:
-        text = _call_anthropic(prompt, resolved_model)
-    elif provider == Provider.groq:
-        text = _call_openai_compat(prompt, resolved_model, base_url=None, env_key="GROQ_API_KEY", pkg="groq")
-    elif provider == Provider.ollama:
-        text = _call_openai_compat(prompt, resolved_model, base_url="http://localhost:11434/v1", env_key=None, pkg="openai")
+    chunks = [repos[i : i + batch] for i in range(0, len(repos), batch)]
+    all_categories: dict[str, Category] = {}
 
-    return _parse(text)
+    for i, chunk in enumerate(chunks, 1):
+        prompt = _build_prompt(chunk, total=len(repos), batch=i, of=len(chunks))
+        if provider == Provider.anthropic:
+            text = _call_anthropic(prompt, resolved_model)
+        elif provider == Provider.groq:
+            text = _call_openai_compat(prompt, resolved_model, base_url=None, env_key="GROQ_API_KEY", pkg="groq")
+        elif provider == Provider.ollama:
+            text = _call_openai_compat(prompt, resolved_model, base_url="http://localhost:11434/v1", env_key=None, pkg="openai")
+
+        for cat in _parse(text):
+            key = cat.name.lower()
+            if key in all_categories:
+                all_categories[key].repos.extend(cat.repos)
+            else:
+                all_categories[key] = cat
+
+    return list(all_categories.values())
 
 
-def _build_prompt(repos: list[Repo]) -> str:
+def _build_prompt(repos: list[Repo], total: int = 0, batch: int = 1, of: int = 1) -> str:
     repo_list = [
         {
             "name": r.full_name,
@@ -48,8 +68,9 @@ def _build_prompt(repos: list[Repo]) -> str:
         }
         for r in repos
     ]
+    context = f" (batch {batch}/{of}, {len(repos)} of {total} total)" if of > 1 else ""
     return (
-        "Suggest 5-10 categories for these GitHub starred repos. Each repo goes in exactly one category.\n\n"
+        f"Suggest categories for these GitHub starred repos{context}. Each repo goes in exactly one category.\n\n"
         f"Repos:\n{json.dumps(repo_list, indent=2, sort_keys=False)}\n\n"
         "Return only valid JSON:\n"
         '{"categories": [{"name": "...", "description": "...", "repos": ["owner/repo"]}]}'

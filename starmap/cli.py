@@ -55,7 +55,10 @@ def suggest(
     if not repos:
         console.print("[red]No repos found — run 'starmap sync' first[/red]")
         raise typer.Exit(1)
-    console.print(f"[bold]Analyzing {len(repos)} repos with {provider.value}…[/bold]")
+    from .ai import _CHUNK_SIZES
+    batch = _CHUNK_SIZES[provider.value]
+    n_batches = (len(repos) + batch - 1) // batch
+    console.print(f"[bold]Analyzing {len(repos)} repos with {provider.value}[/bold] ({n_batches} batch{'es' if n_batches > 1 else ''}…)")
     try:
         categories = suggest_categories(repos, provider=provider, model=model)
     except Exception as e:
