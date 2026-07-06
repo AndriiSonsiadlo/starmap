@@ -6,7 +6,7 @@ from rich.console import Console
 from rich.table import Table
 
 from . import __version__, storage
-from .ai import suggest_categories
+from .ai import Provider, suggest_categories
 from .github import GitHubClient
 
 app = typer.Typer(
@@ -40,15 +40,24 @@ def sync(token: TokenOpt) -> None:
     console.print(f"[green]Synced {len(repos)} repos[/green]")
 
 @app.command()
-def suggest() -> None:
-    """Ask AI to suggest categories. Run after sync."""
+def suggest(
+    provider: Annotated[Provider, typer.Option("--provider", "-p", help="AI provider")] = Provider.anthropic,
+    model: Annotated[Optional[str], typer.Option("--model", "-m", help="Override model name")] = None,
+) -> None:
+    """Ask AI to suggest categories. Run after sync.
+
+    Providers:
+      anthropic  needs ANTHROPIC_API_KEY  (default: claude-sonnet-4-6)
+      groq       needs GROQ_API_KEY       (default: llama-3.3-70b-versatile)
+      ollama     needs ollama running     (default: llama3.2)
+    """
     repos = storage.load_repos()
     if not repos:
         console.print("[red]No repos found — run 'starmap sync' first[/red]")
         raise typer.Exit(1)
-    console.print(f"[bold]Analyzing {len(repos)} repos…[/bold]")
+    console.print(f"[bold]Analyzing {len(repos)} repos with {provider.value}…[/bold]")
     try:
-        categories = suggest_categories(repos)
+        categories = suggest_categories(repos, provider=provider, model=model)
     except Exception as e:
         console.print(f"[red]AI error:[/red] {e}")
         raise typer.Exit(1)
