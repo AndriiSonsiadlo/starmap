@@ -3,6 +3,7 @@ from typing import Annotated, Optional
 
 import typer
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from . import __version__, storage
@@ -34,7 +35,7 @@ def sync(token: TokenOpt) -> None:
         client = GitHubClient(token)
         repos = client.fetch_starred()
     except ValueError as e:
-        console.print(f"[red]Error:[/red] {e}")
+        console.print(f"[red]Error:[/red] {escape(str(e))}")
         raise typer.Exit(1)
     storage.save_repos(repos)
     console.print(f"[green]Synced {len(repos)} repos[/green]")
@@ -43,28 +44,37 @@ def sync(token: TokenOpt) -> None:
 def suggest(
     provider: Annotated[Provider, typer.Option("--provider", "-p", help="AI provider")] = Provider.anthropic,
     model: Annotated[Optional[str], typer.Option("--model", "-m", help="Override model name")] = None,
+    chunk_size: Annotated[
+        Optional[int],
+        typer.Option("--chunk-size", "-c", help="Repos per AI request (lower this if responses get truncated)"),
+    ] = None,
 ) -> None:
     """Ask AI to suggest categories. Run after sync.
 
     Providers:
       anthropic  needs ANTHROPIC_API_KEY  (default: claude-sonnet-4-6)
-      groq       needs GROQ_API_KEY       (default: llama-3.3-70b-versatile)
-      ollama     needs ollama running     (default: llama3.2)
+      openai     needs OPENAI_API_KEY     (default: gpt-4o-mini)
+      groq       needs GROQ_API_KEY       (default: llama-3.3-70b-versatile, free tier)
+      gemini     needs GEMINI_API_KEY     (default: gemini-2.5-flash, free tier)
+      ollama     needs ollama running     (default: llama3.2, fully local/free)
     """
     repos = storage.load_repos()
     if not repos:
         console.print("[red]No repos found — run 'starmap sync' first[/red]")
         raise typer.Exit(1)
+    existing = storage.load_categories()
     from .ai import _CHUNK_SIZES
-    batch = _CHUNK_SIZES[provider.value]
+    batch = chunk_size or _CHUNK_SIZES[provider.value]
     n_batches = (len(repos) + batch - 1) // batch
     console.print(f"[bold]Analyzing {len(repos)} repos with {provider.value}[/bold] ({n_batches} batch{'es' if n_batches > 1 else ''}…)")
     try:
-        categories = suggest_categories(repos, provider=provider, model=model)
+        categories = suggest_categories(repos, existing=existing, provider=provider, model=model, chunk_size=chunk_size)
     except Exception as e:
-        console.print(f"[red]AI error:[/red] {e}")
+        console.print(f"[red]AI error:[/red] {escape(str(e))}")
         raise typer.Exit(1)
-    storage.save_categories(categories)
+    # Never overwrite an already-approved organization directly — suggestions
+    # are staged separately until reviewed in `starmap organize`.
+    storage.save_suggested_categories(categories)
     console.print(f"[green]Suggested {len(categories)} categories — run 'starmap organize' to review[/green]")
 
 @app.command(name="list")
@@ -136,11 +146,14 @@ def _print_table(title: str, repos: list) -> None:
 
 @app.command()
 def organize() -> None:
-    """Interactively review and approve AI-suggested categories."""
+    """Interactively review AI suggestions: approve, reject, rename, merge or
+    move repos between categories. Nothing is written to categories.yaml
+    until you save."""
     from .tui import StarmapApp
-    categories = storage.load_categories()
-    if not categories:
+    existing = storage.load_categories()
+    suggested = storage.load_suggested_categories()
+    if not existing and not suggested:
         console.print("[red]No categories — run 'starmap suggest' first[/red]")
         raise typer.Exit(1)
-    tui = StarmapApp(categories=categories, all_repos=storage.repo_map())
+    tui = StarmapApp(existing=existing, suggested=suggested, all_repos=storage.repo_map())
     tui.run()
