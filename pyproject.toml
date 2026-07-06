@@ -29,3 +29,5 @@ dev = [
 ]
 groq = ["groq>=0.9"]
 ollama = ["openai>=1.0"]
+openai = ["openai>=1.0"]
+gemini = ["google-genai>=1.0"]
