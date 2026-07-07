@@ -12,3 +12,7 @@ class StorageError(StarmapError):
 
 class AIError(StarmapError):
     pass
+
+
+class GitHubListsError(StarmapError):
+    pass
