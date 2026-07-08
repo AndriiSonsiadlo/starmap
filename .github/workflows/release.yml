@@ -11,31 +11,36 @@ permissions:
 
 jobs:
   publish:
+    name: Publish to PyPI
+    environment: pypi
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
 
-      - uses: astral-sh/setup-uv@v5
+      - name: Install uv and setup the python version
+        uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
           enable-cache: true
 
-      - run: uv sync --all-extras
+      - name: Install the project
+        run: uv sync --all-extras
 
-      - run: uv run pytest
+      - name: Run tests
+        run: uv run pytest
 
-      - run: uv build
+      - name: Build wheel
+        run: uv build
 
       - run: uvx twine check dist/*
 
-      - uses: softprops/action-gh-release@v2
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           overwrite_files: true
           files: dist/*
 
-      - name: Publish to PyPI
-        env:
-          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
-        run: uv publish --token ${{ secrets.PYPI_API_TOKEN }}
+      - name: Publish package
+        run: uv publish
